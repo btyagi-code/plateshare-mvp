@@ -1,55 +1,74 @@
-# 🍽 PlateShare MVP
+# PlateShare
 
-Gets UMass dining surplus food to the student orgs, pantries and shelters who need it, with volunteers moving it. This is the clickable MVP for **Group 9 (Rahim, Harini, Bhawna, Julia, Taha)**, built from our MVP Design, Market Analysis, and Actions & Pivots worksheets.
+**Dining hall leftovers, picked up before they're thrown out.**
 
-## Run it
+Dining staff post what's left at the end of a shift. Student orgs, the UMass Food Pantry and local shelters claim it, and a volunteer brings it over. We're piloting at Franklin Dining Commons.
 
-No install or build step. Open `index.html` in a browser, or turn on GitHub Pages: **Settings → Pages → Deploy from branch → `main` / root**. That gives you a link and QR code to share at presentations.
+This is the clickable MVP for UMass Amherst **Group 9**: Rahim, Harini, Bhawna, Julia and Taha.
 
-Data is stored in each visitor's browser (`localStorage`) and starts with sample postings. Use **Reset demo** in the footer to start over.
+![PlateShare home page on desktop](docs/desktop-home.png)
 
-## What's in it (mapped to our user stories)
+<p>
+  <img src="docs/mobile-find-food.png" width="31%" alt="Find food screen on a phone">
+  <img src="docs/mobile-post-food.png" width="31%" alt="Post food screen on a phone">
+  <img src="docs/mobile-impact.png" width="31%" alt="Impact dashboard on a phone">
+</p>
 
-| Page | User story |
-|---|---|
-| **Post food** (`#staff`) | *As a dining staff member, I want to post surplus food with its quantity and pickup window so that it can be donated before it goes to waste.* The form times itself, so it measures how long posting really takes. |
-| **Find food** (`#browse`) | *As a student org leader, I want to view and request available food…* and *As a student, I want to see the quantity and type of food so that I can assess that it meets my dietary needs.* Filter by location and diet (vegan, halal, gluten-free…), then reserve. |
-| **Volunteer** (`#volunteer`) | *As a volunteer, I want to see pickup details and confirm a completed pickup so that the organization knows the food is on its way.* |
-| **Impact** (`#impact`) | Tracks the assumptions from Worksheet 3 (see below) and exports CSVs. |
-| **Landing page** (`#`) | Covers the gaps from Sprint Retro 2: a **unique value proposition** (comparison with Food Recovery Network and Too Good To Go), the **nonprofit business model**, and a clear **call to action**. |
-| **Feedback** (`#feedback`) | A proper survey form instead of "scan the QR code," with role, a 1–5 likelihood scale, biggest blocker, and an interview opt-in. |
+## Try it
 
-## Assumption tracker
+There's nothing to install. Open `index.html` in any browser.
 
-The dashboard grades each assumption against the evidence thresholds we set in Worksheet 3:
+To get a shareable link (and a QR code for presentations), turn on GitHub Pages: **Settings → Pages → Deploy from a branch → `main` / root**. The site will be at `https://btyagi-code.github.io/plateshare-mvp/`.
 
-| Assumption | Supports it | Challenges it |
+The demo starts with sample listings. Anything you post or claim is saved in your own browser only. Use **Reset demo** in the footer to start over.
+
+## What each screen does
+
+| Screen | Who it's for | What it tests |
 |---|---|---|
-| Shelters and students will request food | ≥ 60% of postings claimed before expiring, 2+ repeat orgs | < 30% claimed |
-| Pickups will be reliable | ≥ 80% picked up within the window | < 50% |
-| Posting fits staff routines | Average posting time < 2 min | > 5 min |
-| Dining provides consistent supply | Pilot location posts ≥ 3 per week | Rarely posts |
+| **Post food** | Dining staff, club event organizers | Post items, quantity, dietary tags and a pickup window. The form times itself to check that posting fits into a shift. |
+| **Find food** | Student orgs, the pantry, shelters | Filter by location and diet (vegan, halal, gluten-free and more), then claim a listing. |
+| **Pickups** | Volunteers | See claimed food and mark it delivered so the group knows it's on the way. |
+| **Impact** | Our team, partners, instructors | Checks each MVP assumption against our targets, and copies the data as CSV for Sheets or Excel. |
+| **Feedback** | Everyone | A five-question survey with an interview opt-in. |
+| **Home** | First-time visitors | What PlateShare is, how we work with Food Recovery Network, and how it's funded. |
 
-"Servings rescued" is a rough estimate (for example, 1 tray ≈ 12 servings). Replace it with real numbers from dining staff.
+## Is the pilot working?
 
-## Not in the MVP yet
+The Impact screen grades each assumption from our MVP Design (Worksheet 3) and Lean Business Plan (Worksheet 5):
 
-- Real accounts and a shared database. Right now each browser has its own data. Next step: Supabase or Firebase, so staff, orgs and volunteers see the same postings.
-- Real notifications (email or SMS) when food is posted.
-- Pulling UMass Dining menus automatically (a risk noted in Worksheet 3).
-- A food-safety sign-off flow agreed with UMass Dining.
+| Assumption | On track | Not working |
+|---|---|---|
+| Groups will claim the food | 60% or more of listings claimed, 2+ repeat groups | Under 30% claimed |
+| Pickups will happen on time | 90% collected inside the window (month 4 goal) | Under 50% |
+| Posting fits into a shift | Average post under 2 minutes | Over 5 minutes |
+| Franklin posts regularly | At least 3 posts a week | Rarely posts |
+
+It also tracks pounds of food rescued against the month 12 goal of 5,000 lb. Pounds are estimated from portion sizes for now (1 tray ≈ 8 lb). Swap in real weights from dining staff during the pilot.
 
 ## Design
 
-The look is based on real kitchen food labels: each listing is a strip of masking tape written in marker, with a colored day sticker like the ones dining halls use to date food. Everything else is deliberately plain: steel grey, white, and UMass maroon. It avoids the usual signs of an AI-made site (Inter everywhere, cream backgrounds, rows of identical cards, emoji icons, filler copy).
+The look comes from real kitchen labels. Each listing is a strip of masking tape written in marker, with a colored day sticker like the ones dining halls use to date food. Everything else stays plain: steel grey, white, and UMass maroon. Type is Archivo, with Permanent Marker only on the tape.
 
 It's built for phones first:
-- a bottom tab bar within thumb reach
-- tap targets of at least 44px
-- the main button pinned at the bottom of forms
-- 16px form text, so iPhones don't zoom in
-- room for the iPhone home bar
+- the menu becomes a bottom tab bar within thumb reach
+- every button is at least 44px tall
+- form buttons stay pinned near the bottom of the screen
+- form text is 16px, so iPhones don't zoom in
+- there's space for the iPhone home bar
+
+## What's next
+
+- **A shared database** (for example, Supabase's free tier), so staff, groups and volunteers on different phones see the same listings. This is what turns the demo into a real pilot.
+- Email or text alerts when food is posted.
+- A food-safety sign-off process agreed with UMass Dining.
+- Real food weights in place of estimates.
 
 ## Files
 
-`index.html` (layout), `styles.css` (design), `app.js` (all logic: routing, state, pages, metrics)
+| File | What's in it |
+|---|---|
+| `index.html` | Page layout and navigation |
+| `styles.css` | All styling, including the phone layout |
+| `app.js` | Screens, sample data, saving, and the impact math |
+| `docs/` | Screenshots for this README |
