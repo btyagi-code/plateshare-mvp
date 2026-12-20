@@ -4,6 +4,7 @@
   const CONFIG = {
     email: "",                       // e.g. "plateshare.umass@gmail.com"
     formUrl: "https://forms.gle/uoQJmcRAT4HT1Xc89", // Google Form for feedback
+    formEmbed: "https://docs.google.com/forms/d/e/1FAIpQLSfTlWvDhqEeniwmg7glnOqzfiiTCjw18j4PS5W6VoUrGx6WBA/viewform?embedded=true",
     socials: { Instagram: "", LinkedIn: "" },
     diningEdge: {
       title: "We start inside UMass Dining",
@@ -151,6 +152,16 @@
     for (const [name, url] of Object.entries(CONFIG.socials)) if (url) links.push(`<a class="btn quiet" href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`);
     return links.length ? links.join("") : `<span class="soon">Team email and social links coming soon.</span>`;
   }
+  // Google Forms can be shown inside the page on the GitHub Pages site. The Claude preview blocks other
+  // sites from loading inside it, so there the form opens in a new tab instead.
+  const canEmbed = /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) || location.protocol === "file:";
+  function formBlock() {
+    if (CONFIG.formEmbed && canEmbed)
+      return `<div class="form-card"><iframe src="${esc(CONFIG.formEmbed)}" title="PlateShare feedback form" loading="lazy">Loading the feedback form…</iframe></div>`;
+    if (CONFIG.formUrl)
+      return `<div class="form-card form-link"><p>Five short questions about PlateShare.</p><a class="btn" href="${esc(CONFIG.formUrl)}" target="_blank" rel="noopener">Give feedback</a><p class="small">${esc(CONFIG.formUrl)}</p></div>`;
+    return `<div class="form-card form-link"><a class="btn" href="#feedback">Give feedback</a></div>`;
+  }
   function landing() {
     const avail = S.donations.filter(d => d.status === "available").sort((a, b) => a.expiresAt - b.expiresAt);
     const live = avail.length, first = avail[0];
@@ -284,12 +295,15 @@
 
       <section class="sec band" id="give-feedback">
         <div class="wrap">
-          <div><h2>Tried the demo? Tell us what you think.</h2>
-            <p>It takes about two minutes. Your answers shape what we build next.</p></div>
-          <div class="btns">
-            ${CONFIG.formUrl ? `<a class="btn" href="${esc(CONFIG.formUrl)}" target="_blank" rel="noopener">Give feedback</a>` : `<a class="btn" href="#feedback">Give feedback</a>`}
-            <a class="btn quiet" href="#staff">Try the demo</a>
+          <div class="band-head">
+            <div><h2>Tried the demo? Tell us what you think.</h2>
+              <p>It takes about two minutes. Your answers shape what we build next.</p></div>
+            <div class="btns">
+              ${CONFIG.formUrl ? `<a class="btn quiet" href="${esc(CONFIG.formUrl)}" target="_blank" rel="noopener">Open the form in a new tab</a>` : ""}
+              <a class="btn quiet" href="#staff">Try the demo</a>
+            </div>
           </div>
+          ${formBlock()}
         </div>
       </section>
 

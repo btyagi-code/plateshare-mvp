@@ -33,7 +33,8 @@ The home page is for anyone hearing about PlateShare for the first time. It has:
 - **Why us:** how PlateShare differs from Food Recovery Network, and why starting inside UMass Dining is our edge
 - **Food safety:** how food stays safe from the dining hall to the organization's door, plus our free, accessible and private commitments
 - **Funding:** how we cover costs while the food stays free
-- **Feedback** and **About us** (team, contact, socials)
+- **Feedback:** our Google Form, shown right on the page (on the GitHub Pages site; the Claude preview opens it in a new tab)
+- **About us:** team, contact, socials
 
 To add the team email, social links or a Google Form, fill in `CONFIG` at the top of `app.js`.
 
