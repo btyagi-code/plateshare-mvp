@@ -3,7 +3,7 @@
   // Fill these in to show the team's contact details and Google Form on the site.
   const CONFIG = {
     email: "",                       // e.g. "plateshare.umass@gmail.com"
-    formUrl: "",                     // Google Form link; until then, the built-in survey is used
+    formUrl: "https://forms.gle/uoQJmcRAT4HT1Xc89", // Google Form for feedback
     socials: { Instagram: "", LinkedIn: "" },
     diningEdge: {
       title: "We start inside UMass Dining",
