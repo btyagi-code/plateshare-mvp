@@ -365,7 +365,7 @@
         location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent("PlateShare sign-up: " + entry.kind)}&body=${encodeURIComponent(body)}`;
       }
       $("#view").innerHTML = `<div class="sheet join"><h1>You're signed up</h1>
-        <p>Thanks, ${esc(entry.name)}. ${CONFIG.email ? "Send the email that just opened and our team will reach out within a week." : "During the pilot, our team reaches out to every sign-up within a week."}</p>
+        <p>Thanks, ${esc(entry.name)}. ${CONFIG.email ? `Send the email that just opened, or write to ${esc(CONFIG.email)}, and our team will reach out within a week.` : "During the pilot, our team reaches out to every sign-up within a week."}</p>
         <p>While you wait, see how it works:</p><div class="btns">${next}<a class="btn quiet" href="#">Back to home</a></div></div>`;
     };
   }
