@@ -118,6 +118,7 @@
     document.body.classList.toggle("home", page === landing);
     document.body.classList.toggle("site", page === landing || path.startsWith("join-"));
     page();
+    if (page === landing) addTilt();
     document.querySelectorAll("#nav a").forEach(a => {
       const on = path && a.getAttribute("href") === "#" + path;
       a.classList.toggle("on", !!on);
@@ -151,11 +152,19 @@
     return links.length ? links.join("") : `<span class="soon">Team email and social links coming soon.</span>`;
   }
   function landing() {
-    const live = S.donations.filter(d => d.status === "available").length;
+    const avail = S.donations.filter(d => d.status === "available").sort((a, b) => a.expiresAt - b.expiresAt);
+    const live = avail.length, first = avail[0];
     $("#view").innerHTML = `
       <section class="hero">
         <div class="wrap">
-          <img src="assets/logo.webp" width="530" height="518" alt="PlateShare logo: four hands of different skin tones holding one plate, with Plate Share written on the rim">
+          <div class="stage" aria-hidden="false">
+            <div class="bob"><div class="plate3d" id="plate3d">
+              <span class="plate-shadow" aria-hidden="true"></span>
+              <img src="assets/logo.webp" width="530" height="518" alt="PlateShare logo: four hands of different skin tones holding one plate, with Plate Share written on the rim">
+              ${first ? `<div class="float-label f1" aria-hidden="true"><span class="fl-food">${esc(first.items[0].qty)} ${esc(first.items[0].unit)} ${esc(first.items[0].name)}</span><span class="fl-meta">${esc(first.location.replace(" Dining Commons", ""))}, ${left(first.expiresAt)}</span></div>` : ""}
+              <div class="float-label f2" aria-hidden="true">Reserved for ${esc(ORGS[0])}</div>
+            </div></div>
+          </div>
           <div>
             <h1>Full plates. Less waste.</h1>
             <p class="lede">When a UMass dining hall has food left at the end of a shift, staff post it on PlateShare. A campus pantry, shelter or student organization reserves it for the people they serve, and a volunteer picks it up.</p>
@@ -173,7 +182,7 @@
         <div class="wrap">
           <h2>How PlateShare works</h2>
           <p class="lede">Four steps, from the dining hall to an organization's door. Each one opens in the demo.</p>
-          <ol class="steps">
+          <ol class="steps" data-tilt-group>
             <li><span class="who-tag">Dining staff</span><h3>Post surplus food</h3>
               <p>List what's left, how much, allergens and dietary tags, and a pickup window. It takes about two minutes.</p>
               <a href="#staff">Try posting</a></li>
@@ -293,6 +302,23 @@
           <div class="contact">${contactLinks()}</div>
         </div>
       </section>`;
+  }
+
+  // ---------- 3D tilt: the plate follows the pointer; feature cards lean toward it ----------
+  const canTilt = matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function tilt(area, el, max) {
+    if (!canTilt || !area || !el) return;
+    area.addEventListener("pointermove", e => {
+      const r = area.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      el.style.setProperty("--ry", `${(x * max).toFixed(2)}deg`);
+      el.style.setProperty("--rx", `${(-y * max).toFixed(2)}deg`);
+    });
+    area.addEventListener("pointerleave", () => { el.style.removeProperty("--ry"); el.style.removeProperty("--rx"); });
+  }
+  function addTilt() {
+    tilt($(".hero"), $("#plate3d"), 22);
+    document.querySelectorAll("[data-tilt-group] > li").forEach(li => tilt(li, li, 14));
   }
 
   // ---------- sign up ----------

@@ -62,7 +62,11 @@ It also tracks pounds of food rescued against the month 12 goal of 5,000 lb. Pou
 
 ## Design
 
-The look matches our pitch deck and Figma prototype: the hands-and-plate logo, the tagline "Full plates. Less waste.", and the same green (#285231), gold (#e8b44f) and cream. Listings look like the masking-tape labels kitchens stick on pans, with a colored day sticker. Type is Archivo, with Permanent Marker only on the tape.
+Every color comes from the logo: the cream paper, the plate's beige, the warm hand tones, and the brown "Plate Share" script, which is the main brand color. The tagline is "Full plates. Less waste."
+
+There are a few 3D touches. The logo plate floats and tilts toward your pointer, with a live food label and a "Reserved" tag hovering at different depths in front of it. The four feature cards lean toward the pointer, and their number badges look like small plates. Motion turns off for anyone who has reduced motion set on their device.
+
+Listings look like the masking-tape labels kitchens stick on pans, with a colored day sticker. Type is Archivo, with Permanent Marker only on the tape.
 
 It's built for phones first:
 - the menu becomes a bottom tab bar within thumb reach
