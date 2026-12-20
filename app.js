@@ -1,5 +1,16 @@
 /* PlateShare MVP: a single-page app with no build step. State lives in localStorage. */
 (() => {
+  // Fill these in to show the team's contact details and Google Form on the site.
+  const CONFIG = {
+    email: "",                       // e.g. "plateshare.umass@gmail.com"
+    formUrl: "",                     // Google Form link; until then, the built-in survey is used
+    socials: { Instagram: "", LinkedIn: "" },
+    diningEdge: {
+      title: "We start inside UMass Dining",
+      text: "Julia is our contact at UMass Dining, which already supports food recovery on campus, and Food Recovery Network told us Franklin is the dining hall most open to donating. Starting where the door is already open, with a dining team that wants this, is something an outside app can't copy.",
+    },
+  };
+
   // Franklin goes first: it's the pilot location (Worksheet 5: most receptive dining hall per Food Recovery Network).
   const LOCATIONS = ["Franklin Dining Commons", "Worcester Dining Commons", "Hampshire Dining Commons", "Berkshire Dining Commons", "Campus event (club leftovers)"];
   const PILOT = LOCATIONS[0];
@@ -72,7 +83,7 @@
     return m >= 60 ? `${Math.floor(m / 60)} hr ${m % 60} min left` : `${m} min left`;
   }
   function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2600); }
-  const STATE = { available: "Up for grabs", reserved: "Claimed", picked_up: "Picked up", expired: "Expired, nobody claimed it", missed: "Claimed, but missed the pickup" };
+  const STATE = { available: "Up for grabs", reserved: "Reserved", picked_up: "Picked up", expired: "Expired, nobody reserved it", missed: "Reserved, but missed the pickup" };
 
   // ---------- the label ----------
   function label(d, actions = "") {
@@ -97,18 +108,23 @@
   }
 
   // ---------- router ----------
-  const routes = { "": landing, staff, browse, volunteer, impact, feedback };
+  const routes = { "": landing, staff, browse, volunteer, impact, feedback, "join-dining": () => join("dining"), "join-org": () => join("org") };
+  const SECTIONS = ["how", "different", "safety", "model", "about", "give-feedback"];
   function render() {
     tick();
     const path = location.hash.replace(/^#/, "");
-    (routes[path] || landing)();
+    const section = SECTIONS.includes(path);
+    const page = section ? landing : routes[path] || landing;
+    document.body.classList.toggle("home", page === landing);
+    document.body.classList.toggle("site", page === landing || path.startsWith("join-"));
+    page();
     document.querySelectorAll("#nav a").forEach(a => {
       const on = path && a.getAttribute("href") === "#" + path;
       a.classList.toggle("on", !!on);
       on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
     });
-    window.scrollTo(0, 0);
-    $("#view").focus?.();
+    if (section) { const el = document.getElementById(path); el.setAttribute("tabindex", "-1"); el.focus({ preventScroll: true }); el.scrollIntoView(); }
+    else { window.scrollTo(0, 0); $("#view").focus({ preventScroll: true }); }
   }
   window.addEventListener("hashchange", render);
   $("#reset").onclick = e => {
@@ -121,81 +137,211 @@
   }), 30e3);
 
   // ---------- landing ----------
+  const TEAM = [
+    ["Rahim Mian", "Head of Partnerships", "Computer Science", "Leads our work with Food Recovery Network."],
+    ["Julia Zimmerman", "Head of Dining Relations", "Computer Science", "Our contact with UMass Dining; leads testing and metrics."],
+    ["Bhawna Tyagi", "Head of Operations", "Computer Science", "Dining hall outreach and the food-safety protocol."],
+    ["Harini Thatigutla", "Head of Community Research", "Informatics", "Researches what shelters and pantries need."],
+    ["Taha Kiani", "Head of Product", "Computer Science", "Designed the Figma prototype and leads app design."],
+  ];
+  function contactLinks() {
+    const links = [];
+    if (CONFIG.email) links.push(`<a class="btn" href="mailto:${esc(CONFIG.email)}">Email ${esc(CONFIG.email)}</a>`);
+    for (const [name, url] of Object.entries(CONFIG.socials)) if (url) links.push(`<a class="btn quiet" href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`);
+    return links.length ? links.join("") : `<span class="soon">Team email and social links coming soon.</span>`;
+  }
   function landing() {
-    const live = S.donations.filter(d => d.status === "available").sort((a, b) => a.expiresAt - b.expiresAt);
-    const rescued = S.donations.filter(d => d.status === "picked_up").reduce((n, d) => n + pounds(d), 0);
+    const live = S.donations.filter(d => d.status === "available").length;
     $("#view").innerHTML = `
-      <section class="intro">
-        <div>
-          <h1>Dining hall leftovers, picked up before they're thrown out.</h1>
-          <p class="lede">Dining staff post what's left at the end of a shift. Student orgs, the food pantry and local shelters claim it, and a volunteer brings it over. We're piloting at Franklin Dining Commons.</p>
-          <div class="btns">
-            <a class="btn" href="#browse">See what's available (${live.length})</a>
-            <a class="btn quiet" href="#staff">Post leftover food</a>
+      <section class="hero">
+        <div class="wrap">
+          <img src="assets/logo.webp" width="530" height="518" alt="PlateShare logo: four hands of different skin tones holding one plate, with Plate Share written on the rim">
+          <div>
+            <h1>Full plates. Less waste.</h1>
+            <p class="lede">When a UMass dining hall has food left at the end of a shift, staff post it on PlateShare. A campus pantry, shelter or student organization reserves it for the people they serve, and a volunteer picks it up.</p>
+            <div class="btns">
+              <a class="btn" href="#join-dining">Sign up as a dining hall</a>
+              <a class="btn quiet" href="#join-org">Sign up as an organization</a>
+            </div>
+            <a class="demo-link" href="#staff">Or try the clickable demo</a>
+            <p class="pilot-note">Free for everyone. Piloting at Franklin Dining Commons.</p>
           </div>
-          <p class="soft small" style="margin-top:14px">${lb(rescued)} of food picked up so far in this demo.</p>
-        </div>
-        <div class="pass" aria-label="Food available now">
-          <div class="pass-head"><span>On the pass right now</span><a href="#browse" class="small">All listings</a></div>
-          <div class="labels">${live.slice(0, 2).map(d => label(d)).join("") || `<div class="empty">Nothing posted right now.</div>`}</div>
         </div>
       </section>
 
-      <section class="block">
-        <div class="who">
-          <a href="#staff"><h3>Dining staff</h3><p>Post leftovers with a pickup window. It takes about a minute and a half.</p></a>
-          <a href="#browse"><h3>Orgs, pantries and students</h3><p>Filter by dietary needs and claim food for your group.</p></a>
-          <a href="#volunteer"><h3>Volunteers</h3><p>Take a pickup run and mark it delivered so the group knows it's coming.</p></a>
+      <section class="sec" id="how">
+        <div class="wrap">
+          <h2>How PlateShare works</h2>
+          <p class="lede">Four steps, from the dining hall to an organization's door. Each one opens in the demo.</p>
+          <ol class="steps">
+            <li><span class="who-tag">Dining staff</span><h3>Post surplus food</h3>
+              <p>List what's left, how much, allergens and dietary tags, and a pickup window. It takes about two minutes.</p>
+              <a href="#staff">Try posting</a></li>
+            <li><span class="who-tag">Organizations</span><h3>Reserve it</h3>
+              <p>Pantries, shelters and student organizations filter by diet and reserve food for the people they serve.</p>
+              <a href="#browse">Try reserving${live ? ` (${live} up now)` : ""}</a></li>
+            <li><span class="who-tag">Volunteers</span><h3>Pick it up</h3>
+              <p>A volunteer collects the food inside the window and marks it delivered, so the organization knows it's coming.</p>
+              <a href="#volunteer">See pickups</a></li>
+            <li><span class="who-tag">Everyone</span><h3>Track every pickup</h3>
+              <p>Each pickup is logged with its status and time, and adds to the pounds of food kept out of the trash.</p>
+              <a href="#impact">See the impact</a></li>
+          </ol>
         </div>
       </section>
 
-      <section class="block">
-        <h2>How a pickup works</h2>
-        <ol class="flow">
-          <li><b>Staff post it.</b> What's left, how much, dietary info, and when it can be picked up.</li>
-          <li><b>A group claims it.</b> The pantry, a shelter or a student org reserves the listing.</li>
-          <li><b>Someone picks it up.</b> A volunteer or the group collects it inside the window and marks it delivered.</li>
-          <li><b>We count it.</b> Every pickup adds to the pounds rescued and tells us whether the pilot is working.</li>
-        </ol>
-      </section>
-
-      <section class="block">
-        <h2>How we're different</h2>
-        <p class="soft">We work with Food Recovery Network, not against it. FRN runs scheduled recoveries; PlateShare catches the smaller, last-minute surplus between them.</p>
-        <div class="vs-wrap"><table class="vs">
-          <thead><tr><th></th><th>PlateShare</th><th>Food Recovery Network</th><th>Too Good To Go</th></tr></thead>
-          <tbody>
-            <tr><td>Who gets the food</td><td>Student orgs, the pantry, shelters</td><td>Partner agencies</td><td>Paying customers</td></tr>
-            <tr><td>Cost to them</td><td>Free</td><td>Free</td><td>Discounted price</td></tr>
-            <tr><td>Timing</td><td>Posted when it's left over</td><td>Scheduled runs</td><td>Set pickup slots</td></tr>
-            <tr><td>Dietary info</td><td>On every item</td><td>Varies</td><td>Surprise bag</td></tr>
-          </tbody>
-        </table></div>
-      </section>
-
-      <section class="block">
-        <h2>How it's funded</h2>
-        <div class="money">
-          <div><h3>Nonprofit</h3><p class="soft">Free for dining halls and for everyone who gets food. We measure pounds rescued, not revenue.</p></div>
-          <div><h3>Donors and grants</h3><p class="soft">Individual donors, foundation grants, and campus fundraising events. Goal: $2,000 by month 9.</p></div>
-          <div><h3>Growth</h3><p class="soft">Franklin first, then club events, then all four dining commons by month 12.</p></div>
+      <section class="sec white" id="different">
+        <div class="wrap">
+          <h2>How we're different from Food Recovery Network</h2>
+          <p class="lede">We met with Food Recovery Network (FRN), and we see PlateShare as working alongside them, not against them.</p>
+          <div class="diff">
+            <div class="them"><h3>What FRN does today</h3><ul>
+              <li>Recovers surplus from Franklin Dining Commons on a weekly schedule during the semester</li>
+              <li>Runs set recovery shifts with a volunteer crew</li>
+              <li>Food that's left over between runs can still be thrown out</li></ul></div>
+            <div class="us"><h3>What PlateShare adds</h3><ul>
+              <li>Staff post food the moment it's left over, after any shift</li>
+              <li>Organizations reserve specific items, with allergens listed</li>
+              <li>Covers dining commons and campus events, not just set runs</li>
+              <li>FRN volunteers can pick up PlateShare runs too</li></ul></div>
+          </div>
+          <div class="vs-wrap"><table class="vs">
+            <thead><tr><th></th><th>PlateShare</th><th>Food Recovery Network</th><th>Too Good To Go</th><th>Campus pantry</th></tr></thead>
+            <tbody>
+              <tr><td>How it works</td><td>Posted the moment it's left</td><td>Scheduled runs</td><td>Sells surplus bags</td><td>Grocery shelves</td></tr>
+              <tr><td>Cost</td><td>Free</td><td>Free</td><td>Discounted price</td><td>Free</td></tr>
+              <tr><td>Fresh, cooked meals</td><td>Yes, same day</td><td>Yes, on run days</td><td>Yes</td><td>Mostly groceries</td></tr>
+              <tr><td>Our relationship</td><td>Works with both partners</td><td>Partner, not rival</td><td>Different market</td><td>Partner</td></tr>
+            </tbody>
+          </table></div>
+          <div class="edge">
+            <span class="tape-tag">Our edge</span>
+            <div><h3>${esc(CONFIG.diningEdge.title)}</h3><p>${esc(CONFIG.diningEdge.text)}</p></div>
+          </div>
         </div>
       </section>
 
-      <section class="block helpbox">
-        <h2>Help us run the pilot</h2>
-        <p>We're testing this with UMass Dining, local shelters and students. Tell us what would stop you from using it, or sign up to volunteer.</p>
-        <div class="btns">
-          <a class="btn" href="#feedback">Take the 2-minute survey</a>
-          <a class="btn quiet" href="#volunteer">Sign up to do pickups</a>
+      <section class="sec" id="safety">
+        <div class="wrap">
+          <h2>Keeping food safe after it leaves the dining hall</h2>
+          <p class="lede">Technology in the public interest means building for the people who eat this food, not just the people who post it. Here's how food stays safe at every hand-off.</p>
+          <ol class="chain">
+            <li><span class="stage">At the dining hall</span><p><b>Only food UMass Dining's own food-safety rules allow is posted.</b> Staff list every item with its allergens and the time it was posted, and keep it hot or cold until pickup.</p></li>
+            <li><span class="stage">The pickup window</span><p><b>Every listing has a set window, 2 hours by default, and closes on its own when it ends.</b> That keeps food within the USDA guideline of no more than two hours out of temperature control for perishable food.</p></li>
+            <li><span class="stage">On the way</span><p><b>Volunteers complete food-handler training before their first run</b> and carry food in insulated carriers, keeping hot food hot and cold food cold.</p></li>
+            <li><span class="stage">At the hand-off</span><p><b>The organization checks the food when it arrives and confirms the pickup.</b> Every step is time-stamped, so if there's ever a problem we can trace which batch, when, and who handled it.</p></li>
+            <li><span class="stage">Legal protection</span><p><b>Donations follow the federal Bill Emerson Good Samaritan Food Donation Act,</b> which protects people who donate food in good faith.</p></li>
+          </ol>
+          <div class="pit">
+            <div><h3>Free for everyone</h3><p>No fees for dining halls or organizations, and the food is always free.</p></div>
+            <div><h3>Accessible</h3><p>Built to the WCAG 2.1 AA accessibility standard: screen readers, keyboard use, strong contrast, and allergens written in text, not just icons.</p></div>
+            <div><h3>Private</h3><p>We collect only what a pickup needs and nothing about the people receiving food. We never sell data.</p></div>
+          </div>
         </div>
-        <form id="sub">
-          <label for="sub-email" class="hidden">Email</label>
-          <input id="sub-email" type="email" required placeholder="Email for pilot updates" autocomplete="email">
-          <button class="btn quiet">Get updates</button>
-        </form>
+      </section>
+
+      <section class="sec white" id="model">
+        <div class="wrap">
+          <h2>How PlateShare covers its costs while the food stays free</h2>
+          <div class="model">
+            <div>
+              <p class="free">$0</p>
+              <p>for dining halls, organizations and the people they serve. PlateShare is a student-run nonprofit, so we aim to cover our costs and keep a small reserve, not to make a profit.</p>
+              <p>Volunteers aren't paid and hosting is free, so our costs are small. We cover them through:</p>
+              <ul class="funders">
+                <li><b>Campus fundraising events:</b> two a year, which also spread the word</li>
+                <li><b>Donors and partner nonprofits</b> in the Amherst area, plus founders who choose to give</li>
+                <li><b>Grants and sponsors:</b> UMass SGA student funding, Berthiaume Center pitch competitions, the UMass Student Sustainability Innovation Fund, and the MassDEP Reduce, Reuse, Repair Micro-Grant</li>
+              </ul>
+              <p class="soft small">If donations ever fall short, our backup is selling ad space on the website, never charging for food.</p>
+            </div>
+            <table class="ledger">
+              <tr><th>Year 1 projection</th><th>$</th></tr>
+              <tr class="sub"><th>Income</th><th></th></tr>
+              <tr><td>2 campus fundraisers</td><td>500</td></tr>
+              <tr><td>Donors and partner nonprofits</td><td>700</td></tr>
+              <tr><td>Foundation grant</td><td>1,000</td></tr>
+              <tr class="total"><td>Total income</td><td>2,200</td></tr>
+              <tr class="sub"><th>Costs</th><th></th></tr>
+              <tr><td>Transport, carriers and food-safety supplies</td><td>1,030</td></tr>
+              <tr><td>Marketing and events</td><td>500</td></tr>
+              <tr><td>Website and text alerts</td><td>150</td></tr>
+              <tr class="total"><td>Total costs</td><td>1,680</td></tr>
+              <tr class="keep"><td>Kept as a reserve</td><td>520</td></tr>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec band" id="give-feedback">
+        <div class="wrap">
+          <div><h2>Tried the demo? Tell us what you think.</h2>
+            <p>It takes about two minutes. Your answers shape what we build next.</p></div>
+          <div class="btns">
+            ${CONFIG.formUrl ? `<a class="btn" href="${esc(CONFIG.formUrl)}" target="_blank" rel="noopener">Give feedback</a>` : `<a class="btn" href="#feedback">Give feedback</a>`}
+            <a class="btn quiet" href="#staff">Try the demo</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="about">
+        <div class="wrap">
+          <h2>About us</h2>
+          <p class="lede">We're five seniors at the University of Massachusetts Amherst who started PlateShare because good food gets thrown out on the same campus where students skip meals.</p>
+          <div class="team">${TEAM.map(([n, r, m, d]) => `<div><span class="init" aria-hidden="true">${n[0]}</span><h3>${n}</h3>
+            <div class="role">${r}</div><p>${m}, senior. ${d}</p></div>`).join("")}</div>
+          <div class="contact">${contactLinks()}</div>
+        </div>
       </section>`;
-    $("#sub").onsubmit = e => { e.preventDefault(); S.subscribers.push({ email: $("#sub-email").value, at: now() }); save(); $("#sub-email").value = ""; toast("You're on the list for pilot updates"); };
+  }
+
+  // ---------- sign up ----------
+  function join(kind) {
+    const dining = kind === "dining";
+    $("#view").innerHTML = `
+      <div class="join">
+        <h1>${dining ? "Sign up your dining hall" : "Sign up your organization"}</h1>
+        <div class="seg" role="tablist">
+          <a href="#join-dining" class="${dining ? "on" : ""}" ${dining ? 'aria-current="page"' : ""}>Dining hall</a>
+          <a href="#join-org" class="${dining ? "" : "on"}" ${dining ? "" : 'aria-current="page"'}>Organization</a>
+        </div>
+        <p class="soft">${dining ? "We'll set up your staff accounts and walk your team through posting. It's free." : "Pantries, shelters and student organizations can reserve food for the people they serve. It's free."}</p>
+        <form class="sheet" id="join">
+          ${dining ? `
+          <label for="j-where">Which dining commons?</label>
+          <select id="j-where">${LOCATIONS.slice(0, 4).map(l => `<option>${l}</option>`).join("")}</select>
+          <label for="j-name">Your name</label><input id="j-name" required autocomplete="name">
+          <label for="j-role">Your role</label>
+          <select id="j-role"><option>Manager</option><option>Chef or cook</option><option>Dining staff</option><option>Sustainability staff</option></select>`
+          : `
+          <label for="j-org">Organization name</label><input id="j-org" required placeholder="e.g. Amherst Survival Center">
+          <label for="j-type">Type of organization</label>
+          <select id="j-type"><option>Food pantry</option><option>Shelter</option><option>Student organization</option><option>Other nonprofit</option></select>
+          <label for="j-name">Contact name</label><input id="j-name" required autocomplete="name">
+          <label for="j-pick">Can your organization pick up food?</label>
+          <select id="j-pick"><option>Yes, we'll pick it up</option><option>We'd need a volunteer to bring it</option><option>Either works</option></select>`}
+          <label for="j-email">Email</label><input id="j-email" type="email" required autocomplete="email" placeholder="you@umass.edu">
+          <div class="actionbar"><button class="btn">Sign up</button></div>
+        </form>
+      </div>`;
+    $("#join").onsubmit = e => {
+      e.preventDefault();
+      const v = id => ($("#" + id) || {}).value?.trim?.() || "";
+      if (!v("j-name") || (!dining && !v("j-org"))) return toast("Fill in the required fields");
+      if (!$("#j-email").checkValidity()) { $("#j-email").focus(); return toast("Add a valid email"); }
+      const entry = dining
+        ? { kind: "Dining hall", where: v("j-where"), name: v("j-name"), role: v("j-role"), email: v("j-email") }
+        : { kind: "Organization", org: v("j-org"), type: v("j-type"), name: v("j-name"), pickup: v("j-pick"), email: v("j-email") };
+      (S.signups ||= []).push({ ...entry, at: now() }); save();
+      const next = dining ? `<a class="btn" href="#staff">Try posting food</a>` : `<a class="btn" href="#browse">Try reserving food</a>`;
+      if (CONFIG.email) {
+        const body = Object.entries(entry).map(([k, x]) => `${k}: ${x}`).join("\n");
+        location.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent("PlateShare sign-up: " + entry.kind)}&body=${encodeURIComponent(body)}`;
+      }
+      $("#view").innerHTML = `<div class="sheet join"><h1>You're signed up</h1>
+        <p>Thanks, ${esc(entry.name)}. ${CONFIG.email ? "Send the email that just opened and our team will reach out within a week." : "During the pilot, our team reaches out to every sign-up within a week."}</p>
+        <p>While you wait, see how it works:</p><div class="btns">${next}<a class="btn quiet" href="#">Back to home</a></div></div>`;
+    };
   }
 
   // ---------- post food ----------
@@ -260,7 +406,7 @@
         status: "available", postSeconds: Math.round((now() - startedAt) / 1000),
       };
       S.donations.push(d); save(); clearInterval(clock);
-      toast(`Posted in ${d.postSeconds} seconds. Groups can claim it now.`);
+      toast(`Posted in ${d.postSeconds} seconds. Organizations can reserve it now.`);
       staff();
     };
   }
@@ -273,15 +419,15 @@
       .filter(d => filt.tags.every(t => d.items.some(i => i.tags.includes(t))))
       .sort((a, b) => a.expiresAt - b.expiresAt);
     $("#view").innerHTML = `
-      <h1>Food up for grabs</h1>
-      <p class="soft">Ending soonest first. Claim what your group can use and pick it up before the window closes.</p>
+      <h1>Reserve food for your organization</h1>
+      <p class="soft">Pantries, shelters and student organizations reserve food here for the people they serve. Ending soonest first.</p>
       <div class="filters sheet">
-        <div><label for="org">Claiming for</label><select id="org">${ORGS.map(o => `<option ${o === S.lastOrg ? "selected" : ""}>${o}</option>`).join("")}</select></div>
+        <div><label for="org">Reserving for</label><select id="org">${ORGS.map(o => `<option ${o === S.lastOrg ? "selected" : ""}>${o}</option>`).join("")}</select></div>
         <div><label for="floc">Location</label><select id="floc"><option value="">Anywhere on campus</option>${LOCATIONS.map(l => `<option ${l === filt.loc ? "selected" : ""}>${l}</option>`).join("")}</select></div>
         <div class="wide"><span class="label" style="margin-top:0">Only show food that is</span>
           <div class="chips" id="ftags">${DIET.filter(t => t !== "Contains nuts").map(t => `<button type="button" class="chip" aria-pressed="${filt.tags.includes(t)}" data-t="${t}">${t}</button>`).join("")}</div></div>
       </div>
-      <div class="labels">${avail.map(d => label(d, `<button class="btn go" data-claim="${d.id}">Claim it</button>`)).join("")
+      <div class="labels">${avail.map(d => label(d, `<button class="btn go" data-claim="${d.id}">Reserve for my organization</button>`)).join("")
         || `<div class="empty"><h3>Nothing matches right now</h3><p class="soft">Most food gets posted after lunch and after dinner. Try fewer filters, or check back after the next meal.</p></div>`}</div>`;
     $("#floc").onchange = e => { filt.loc = e.target.value; browse(); };
     $("#ftags").querySelectorAll(".chip").forEach(c => c.onclick = () => {
@@ -290,7 +436,7 @@
     document.querySelectorAll("[data-claim]").forEach(b => b.onclick = () => {
       const d = S.donations.find(x => x.id === b.dataset.claim);
       d.status = "reserved"; d.reservedBy = $("#org").value; d.reservedAt = now(); S.lastOrg = d.reservedBy; save();
-      toast(`Claimed for ${d.reservedBy}. Pick it up by ${fmtTime(d.expiresAt)}.`); browse();
+      toast(`Reserved for ${d.reservedBy}. Pick it up by ${fmtTime(d.expiresAt)}.`); browse();
     });
   }
 
@@ -302,11 +448,11 @@
       <h1>Pickups waiting</h1>
       <div class="sheet" style="margin-bottom:18px;max-width:420px">
         <label for="vname">Your name</label>
-        <input id="vname" value="${esc(S.lastVolunteer || "")}" placeholder="So the group knows who's coming" autocomplete="given-name">
+        <input id="vname" value="${esc(S.lastVolunteer || "")}" placeholder="So the organization knows who's coming" autocomplete="given-name">
       </div>
       <div class="labels">${runs.map(d => label(d, `<p class="small" style="margin:0 0 10px">Bring to <b>${esc(d.reservedBy)}</b></p>
         <button class="btn" data-done="${d.id}">Mark as delivered</button>`)).join("")
-        || `<div class="empty"><h3>No pickups waiting</h3><p class="soft">When a group claims food, it shows up here.</p></div>`}</div>
+        || `<div class="empty"><h3>No pickups waiting</h3><p class="soft">When an organization reserves food, it shows up here.</p></div>`}</div>
       <section class="block"><h2>Recently delivered</h2><div class="labels">${done.map(d => label(d)).join("") || `<p class="soft">None yet.</p>`}</div></section>`;
     document.querySelectorAll("[data-done]").forEach(b => b.onclick = () => {
       const name = $("#vname").value.trim();
@@ -350,14 +496,14 @@
       <p>of food picked up instead of thrown out. The month 12 goal is 5,000 lb.</p>
       <div class="facts-row">
         <div><b>${pickups}</b>pickups (month 1 goal: 5)</div>
-        <div><b>${orgs.size}</b>groups claiming, ${repeat} more than once</div>
+        <div><b>${orgs.size}</b>organizations reserving, ${repeat} more than once</div>
         <div><b>${lb(wasted)}</b>still wasted</div>
       </div>
       <ul class="tests">
-        ${test("Groups will claim the food", claimRate + "%", grade(claimRate, T.claim.good, T.claim.bad),
-          `Share of closed listings that someone claimed. Target 60% with two repeat groups; under 30% means the assumption is wrong.`, claimRate, 60)}
+        ${test("Organizations will reserve the food", claimRate + "%", grade(claimRate, T.claim.good, T.claim.bad),
+          `Share of closed listings that an organization reserved. Target 60% with two repeat groups; under 30% means the assumption is wrong.`, claimRate, 60)}
         ${test("Pickups will happen on time", onTimeRate + "%", grade(onTimeRate, T.onTime.good, T.onTime.bad),
-          `Claimed food collected inside its window. Month 4 target is 90%; under 50% means it isn't reliable.`, onTimeRate, 90)}
+          `Reserved food collected inside its window. Month 4 target is 90%; under 50% means it isn't reliable.`, onTimeRate, 90)}
         ${test("Posting fits into a shift", `${Math.floor(avgPost / 60)}:${String(avgPost % 60).padStart(2, "0")}`, grade(avgPost, T.postSec.good, T.postSec.bad, true),
           `Average time staff spend on a post. Target under 2 minutes; over 5 minutes means it's too much work.`, null)}
         ${test("Franklin posts regularly", `${pilotWeek} this week`, pilotWeek >= T.weekly.good ? "ok" : pilotWeek >= 1 ? "mid" : "bad",

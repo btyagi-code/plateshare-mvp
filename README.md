@@ -1,15 +1,17 @@
 # PlateShare
 
-**Dining hall leftovers, picked up before they're thrown out.**
+**Full plates. Less waste.**
 
-Dining staff post what's left at the end of a shift. Student orgs, the UMass Food Pantry and local shelters claim it, and a volunteer brings it over. We're piloting at Franklin Dining Commons.
+When a UMass dining hall has food left at the end of a shift, staff post it on PlateShare. A campus pantry, shelter or student organization reserves it for the people they serve, and a volunteer picks it up. We're piloting at Franklin Dining Commons.
+
+**Live site:** https://btyagi-code.github.io/plateshare-mvp/
 
 This is the clickable MVP for UMass Amherst **Group 9**: Rahim, Harini, Bhawna, Julia and Taha.
 
 ![PlateShare home page on desktop](docs/desktop-home.png)
 
 <p>
-  <img src="docs/mobile-find-food.png" width="31%" alt="Find food screen on a phone">
+  <img src="docs/mobile-find-food.png" width="31%" alt="Reserve screen on a phone">
   <img src="docs/mobile-post-food.png" width="31%" alt="Post food screen on a phone">
   <img src="docs/mobile-impact.png" width="31%" alt="Impact dashboard on a phone">
 </p>
@@ -20,18 +22,30 @@ There's nothing to install. Open `index.html` in any browser.
 
 To get a shareable link (and a QR code for presentations), turn on GitHub Pages: **Settings → Pages → Deploy from a branch → `main` / root**. The site will be at `https://btyagi-code.github.io/plateshare-mvp/`.
 
-The demo starts with sample listings. Anything you post or claim is saved in your own browser only. Use **Reset demo** in the footer to start over.
+The demo starts with sample listings. Anything you post or reserve is saved in your own browser only. Use **Reset demo** in the footer to start over.
 
-## What each screen does
+## The landing page
+
+The home page is for anyone hearing about PlateShare for the first time. It has:
+
+- **Sign-up buttons** for dining halls and for organizations
+- **How it works:** the four features in the order a pickup happens, each opening in the demo
+- **Why us:** how PlateShare differs from Food Recovery Network, and why starting inside UMass Dining is our edge
+- **Food safety:** how food stays safe from the dining hall to the organization's door, plus our free, accessible and private commitments
+- **Funding:** how we cover costs while the food stays free
+- **Feedback** and **About us** (team, contact, socials)
+
+To add the team email, social links or a Google Form, fill in `CONFIG` at the top of `app.js`.
+
+## The demo screens
 
 | Screen | Who it's for | What it tests |
 |---|---|---|
 | **Post food** | Dining staff, club event organizers | Post items, quantity, dietary tags and a pickup window. The form times itself to check that posting fits into a shift. |
-| **Find food** | Student orgs, the pantry, shelters | Filter by location and diet (vegan, halal, gluten-free and more), then claim a listing. |
-| **Pickups** | Volunteers | See claimed food and mark it delivered so the group knows it's on the way. |
+| **Reserve** | Pantries, shelters, student organizations | Filter by location and diet, then reserve food for the people they serve. |
+| **Pickups** | Volunteers | See reserved food and mark it delivered so the organization knows it's on the way. |
 | **Impact** | Our team, partners, instructors | Checks each MVP assumption against our targets, and copies the data as CSV for Sheets or Excel. |
 | **Feedback** | Everyone | A five-question survey with an interview opt-in. |
-| **Home** | First-time visitors | What PlateShare is, how we work with Food Recovery Network, and how it's funded. |
 
 ## Is the pilot working?
 
@@ -39,7 +53,7 @@ The Impact screen grades each assumption from our MVP Design (Worksheet 3) and L
 
 | Assumption | On track | Not working |
 |---|---|---|
-| Groups will claim the food | 60% or more of listings claimed, 2+ repeat groups | Under 30% claimed |
+| Organizations will reserve the food | 60% or more of listings reserved, 2+ repeat groups | Under 30% reserved |
 | Pickups will happen on time | 90% collected inside the window (month 4 goal) | Under 50% |
 | Posting fits into a shift | Average post under 2 minutes | Over 5 minutes |
 | Franklin posts regularly | At least 3 posts a week | Rarely posts |
@@ -48,7 +62,7 @@ It also tracks pounds of food rescued against the month 12 goal of 5,000 lb. Pou
 
 ## Design
 
-The look comes from real kitchen labels. Each listing is a strip of masking tape written in marker, with a colored day sticker like the ones dining halls use to date food. Everything else stays plain: steel grey, white, and UMass maroon. Type is Archivo, with Permanent Marker only on the tape.
+The look matches our pitch deck and Figma prototype: the hands-and-plate logo, the tagline "Full plates. Less waste.", and the same green (#285231), gold (#e8b44f) and cream. Listings look like the masking-tape labels kitchens stick on pans, with a colored day sticker. Type is Archivo, with Permanent Marker only on the tape.
 
 It's built for phones first:
 - the menu becomes a bottom tab bar within thumb reach
@@ -69,6 +83,7 @@ It's built for phones first:
 | File | What's in it |
 |---|---|
 | `index.html` | Page layout and navigation |
+| `assets/` | Logo and icons |
 | `styles.css` | All styling, including the phone layout |
 | `app.js` | Screens, sample data, saving, and the impact math |
 | `docs/` | Screenshots for this README |

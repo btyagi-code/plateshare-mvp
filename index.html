@@ -3,30 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
-  <title>PlateShare: rescue campus surplus food</title>
+  <meta name="theme-color" content="#faf3e8" />
+  <title>PlateShare: Full plates. Less waste.</title>
+  <meta name="description" content="PlateShare lets UMass Amherst dining halls post leftover food so campus pantries, shelters and student organizations can reserve it and volunteers can pick it up." />
+  <link rel="icon" href="assets/logo-96.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Permanent+Marker&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <a class="skip" href="#view">Skip to content</a>
   <header class="topbar">
     <a href="#" class="brand" aria-label="PlateShare home">
-      <svg viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="16" r="14" fill="#881c1c"/>
-        <circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="2"/>
-        <path d="M11 17.5c1.5 2 3 2.6 5 2.6s3.5-.6 5-2.6" fill="none" stroke="#f2e2ae" stroke-width="2.2" stroke-linecap="round"/>
-      </svg>
+      <img src="assets/logo-96.png" alt="" width="40" height="39" />
       PlateShare
     </a>
-    <nav class="nav" id="nav" aria-label="Main">
-      <a href="#browse">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        Find food</a>
+    <nav class="site-links" aria-label="About PlateShare">
+      <a href="#how">How it works</a>
+      <a href="#different">Why us</a>
+      <a href="#safety">Food safety</a>
+      <a href="#model">Funding</a>
+      <a href="#about">About</a>
+    </nav>
+    <nav class="nav" id="nav" aria-label="Demo">
       <a href="#staff">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         Post food</a>
+      <a href="#browse">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        Reserve</a>
       <a href="#volunteer">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
         Pickups</a>
@@ -34,14 +41,15 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
         Impact</a>
     </nav>
-    <a href="#feedback" class="feedback-link" id="fb-link">Feedback</a>
+    <a href="#staff" class="btn small-btn demo-btn">Try the demo</a>
+    <a href="#" class="home-link">Back to home</a>
   </header>
 
-  <main id="view"></main>
+  <main id="view" tabindex="-1"></main>
 
   <footer class="foot">
-    <span>PlateShare MVP, UMass Amherst, Group 9</span>
-    <span>Demo data stays in this browser. <button id="reset" class="linkbtn">Reset demo</button></span>
+    <span>PlateShare, a student nonprofit pilot at UMass Amherst (Group 9)</span>
+    <span class="demo-only">Demo data stays in this browser. <button id="reset" class="linkbtn">Reset demo</button></span>
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
